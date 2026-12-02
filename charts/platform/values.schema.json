@@ -138,6 +138,12 @@
             "path": { "type": "string" },
             "sizeLimit": { "type": "string" }
           }
+        },
+        "appStorage": {
+          "type": "object",
+          "properties": {
+            "location": { "type": "string" }
+          }
         }
       }
     },
@@ -238,7 +244,8 @@
         "compare-find-related",
         "process-sbf",
         "process-extract-frames",
-        "comparison-longform-data-generation"
+        "comparison-longform-data-generation",
+        "detect"
       ],
       "properties": {
         "fingerprinter-video": { "not": {}, "description": "Removed: the chart no longer deploys the rust fingerprinter. Delete this key; see UPGRADING.md." },
@@ -270,7 +277,8 @@
         "process-video-fingerprint": { "not": {}, "description": "Removed: nothing in the application enqueues to video_match_frames_fingerprint_tasks any more. Delete this key; see UPGRADING.md." },
         "process-frames": { "not": {}, "description": "Removed: nothing in the application enqueues to process_frames any more. Delete this key; see UPGRADING.md." },
         "process-ingest-frames": { "not": {}, "description": "Removed: nothing in the application enqueues to ingest_frames any more. Delete this key; see UPGRADING.md." },
-        "comparison-longform-data-generation": { "$ref": "#/definitions/scaledJob" }
+        "comparison-longform-data-generation": { "$ref": "#/definitions/scaledJob" },
+        "detect": { "$ref": "#/definitions/scaledJob" }
       },
       "additionalProperties": { "$ref": "#/definitions/scaledJob" }
     },
@@ -502,6 +510,8 @@
         "dbPoolSize": { "type": "integer" },
         "dbFollowerPoolSize": { "type": "integer" },
         "shutdownTimeout": { "type": "integer", "minimum": 1 },
+        "matchcoreThreads": { "type": "integer", "minimum": 1 },
+        "targetQueryValue": { "type": "integer", "minimum": 1 },
         "resources": { "$ref": "#/definitions/resources" },
         "pdb": { "$ref": "#/definitions/pdb" },
         "queues": {
