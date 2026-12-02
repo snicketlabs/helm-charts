@@ -3,6 +3,33 @@ entries:
   platform:
   - apiVersion: v2
     appVersion: 4.1.0
+    created: "2026-12-02T14:11:34.25238366Z"
+    dependencies:
+    - condition: monitoring.enabled
+      name: kube-prometheus-stack
+      repository: https://prometheus-community.github.io/helm-charts
+      version: 93.4.1
+    - condition: monitoring.logging.enabled
+      name: loki
+      repository: https://grafana-community.github.io/helm-charts
+      version: 21.4.1
+    - condition: monitoring.logging.enabled
+      name: alloy
+      repository: https://grafana.github.io/helm-charts
+      version: 1.16.0
+    description: Snicket Labs Platform Self Hosted
+    digest: afee472d7525dec99c1251831d1e23dafb0cf4c1f3d3137c9fc9c2d896e17b8d
+    home: https://snicketlabs.io
+    maintainers:
+    - email: platform@snicketlabs.io
+      name: Snicket Labs Platform
+    name: platform
+    type: application
+    urls:
+    - https://github.com/snicketlabs/helm-charts/releases/download/platform-3.1.1/platform-3.1.1.tgz
+    version: 3.1.1
+  - apiVersion: v2
+    appVersion: 4.1.0
     created: "2026-11-23T16:29:07.715194145Z"
     dependencies:
     - condition: monitoring.enabled
@@ -227,4 +254,4 @@ entries:
     urls:
     - https://github.com/snicketlabs/helm-charts/releases/download/secrets-configuration-gcp-0.2.0/secrets-configuration-gcp-0.2.0.tgz
     version: 0.2.0
-generated: "2026-11-23T16:29:07.715225923Z"
+generated: "2026-12-02T14:11:34.252412003Z"
