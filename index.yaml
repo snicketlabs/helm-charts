@@ -176,6 +176,16 @@ entries:
     version: 1.0.0
   secrets-configuration-aws:
   - apiVersion: v2
+    created: "2026-12-07T15:30:20.269097997Z"
+    description: A Helm chart to configure secrets for the Snicket Labs platform.
+      Depends on EKS ASCP and AWS Secrets Manager.
+    digest: 104fe8fab4b0214f5d9fee6551806d88bb5eb24100c191a05f3aab4a0c94d157
+    name: secrets-configuration-aws
+    type: application
+    urls:
+    - https://github.com/snicketlabs/helm-charts/releases/download/secrets-configuration-aws-0.6.0/secrets-configuration-aws-0.6.0.tgz
+    version: 0.6.0
+  - apiVersion: v2
     created: "2026-11-09T10:57:58.302320086Z"
     description: A Helm chart to configure secrets for the Snicket Labs platform.
       Depends on EKS ASCP and AWS Secrets Manager.
@@ -254,4 +264,4 @@ entries:
     urls:
     - https://github.com/snicketlabs/helm-charts/releases/download/secrets-configuration-gcp-0.2.0/secrets-configuration-gcp-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-02T14:11:34.252412003Z"
+generated: "2026-12-07T15:30:20.269136505Z"
