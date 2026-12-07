@@ -44,6 +44,28 @@ aws secretsmanager create-secret \
 --secret-string $SECRET_API_KEY
 ```
 
+> **The docker secret is not needed for a deployment managed by Distr.** The
+> agent injects its own pull secret (`sh.distr.agent.v1.<release>.pull`) covering
+> the registry, so the chart has nothing to add, and `docker.enabled` is `false`
+> by default. Skip `snicketlabs-docker-secret`.
+>
+> For a plain `helm install` without Distr, create the secret and set
+> `docker.enabled: true`. Turning it on without creating the secret leaves the
+> secret-syncer pod stuck in `ContainerCreating`, and an install that waits for
+> it times out. An existing install upgrading from 0.4.0 or earlier that relies
+> on the `dockerconfig` Secret must set it too, or the Secret is removed.
+>
+> Do **not** set `imagePullSecrets` on the platform chart either: its
+> `distr/base-values.yaml` keeps that an empty list specifically so the agent can
+> inject into it, and Helm replaces lists rather than merging them.
+
+> **The Honeybadger secret is only needed for error tracking.** The platform
+> chart reads the `honeybadger-api-key` Secret only when `honeybadger.environment`
+> is set. Without error tracking, set `honeybadger.enabled: false` in this chart
+> and skip `snicketlabs-honeybadger-secret`. Leaving it on (the default) without
+> creating the secret leaves the secret-syncer pod stuck in `ContainerCreating`,
+> and an install that waits for it times out.
+
 2. **IAM Role** - An IAM role with access to read secrets from AWS Secrets Manager
 3. **AWS Secrets Store CSI Driver** - Must be installed in the EKS cluster
 4. **ASCP for Kubernetes** - The AWS provider for the Secrets Store CSI Driver
@@ -80,8 +102,10 @@ Everything is created in the release namespace (`-n`), so install into the names
 | `clusterName` | EKS cluster name | Yes |
 | `userSecretName` | Name of the user credentials secret | Yes |
 | `secretStoreRoleArn` | IAM role ARN for accessing secrets | Yes |
-| `dockerSecretName` | Name of the Docker registry secret in AWS Secrets Manager | No (default: `snicketlabs-docker-secret`) |
-| `honeybadgerSecretName` | Name of the Honeybadger secret in AWS Secrets Manager | No (default: `snicketlabs-honeybadger-secret`) |
+| `docker.enabled` | Sync the Docker registry secret; `true` for a plain `helm install` without Distr | No (default: false) |
+| `dockerSecretName` | Name of the Docker registry secret in AWS Secrets Manager; ignored when `docker.enabled` is false | No (default: `snicketlabs-docker-secret`) |
+| `honeybadger.enabled` | Sync the Honeybadger API key; `false` when error tracking is not used | No (default: true) |
+| `honeybadgerSecretName` | Name of the Honeybadger secret in AWS Secrets Manager; ignored when `honeybadger.enabled` is false | No (default: `snicketlabs-honeybadger-secret`) |
 | `serviceAccount.name` | ServiceAccount the syncer runs as; the IRSA role must trust `<namespace>:<name>` | No (default: `secret-sync-sa`) |
 | `secretProviderClassPrefix` | Prefix for the SecretProviderClass names | No (default: none) |
 | `smtp.enabled` | Enable SMTP secret configuration | No (default: false) |
@@ -105,3 +129,5 @@ Everything is created in the release namespace (`-n`), so install into the names
 - Secrets are synchronized from AWS Secrets Manager when pods start or restart
 - The ServiceAccount with IAM role annotation must be used by pods that need access to these secrets
 - SMTP secrets are only created when `smtp.enabled: true` in values.yaml
+- The Docker registry secret is only created when `docker.enabled: true` (default: false)
+- The Honeybadger secret is only created when `honeybadger.enabled: true` (default: true)

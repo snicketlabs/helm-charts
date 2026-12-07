@@ -30,6 +30,22 @@ k8sSecretNames:
   docker: dockerconfig
   honeybadger: honeybadger-api-key
 
+# The image pull credentials. Off by default: a deployment managed by Distr
+# gets its own pull secret (sh.distr.agent.v1.<release>.pull) injected by the
+# agent, covering the registry, so no dockerconfig Secret is needed and
+# dockerSecretName is ignored. Turn on for a plain `helm install` where the
+# chart is the only thing providing them.
+docker:
+  enabled: false
+
+# Honeybadger error tracking. On by default, so the chart syncs
+# honeybadgerSecretName into the honeybadger-api-key Secret. The platform chart
+# only reads that Secret when honeybadger.environment is set, so an install
+# without error tracking can turn this off and skip creating the secret in
+# AWS Secrets Manager.
+honeybadger:
+  enabled: true
+
 secretSyncer:
   enabled: true
   image: public.ecr.aws/docker/library/busybox:1.36
