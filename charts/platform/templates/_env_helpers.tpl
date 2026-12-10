@@ -201,6 +201,10 @@
 # Not optional: off, every matchcore job lands on a queue nothing consumes.
 - name: MATCHCORE_TIER_QUEUES
   value: "true"
+# Lets admins set a user's password "Via link": they copy an invitation link to
+# the user instead of it being emailed. Needed where SMTP is off, the default.
+- name: FEATURE_EMAILESS_USER_MANAGEMENT
+  value: "true"
 {{- range $extraEnv := .Values.extraEnvs }}
 - name: {{ $extraEnv.name }}
   value: {{ $extraEnv.value | quote }}

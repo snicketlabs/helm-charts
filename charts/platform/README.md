@@ -5,7 +5,7 @@ status: 2
 -->
 <!-- AUTO-GENERATED — do not edit. Source: docs/README.md + README-generated.md.gotmpl. Regenerate with: make docs -->
 
-![Version: 3.1.1](https://img.shields.io/badge/Version-3.1.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 4.1.0](https://img.shields.io/badge/AppVersion-4.1.0-informational?style=flat-square)
+![Version: 3.2.0](https://img.shields.io/badge/Version-3.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 5.0.0](https://img.shields.io/badge/AppVersion-5.0.0-informational?style=flat-square)
 
 Snicket Labs Platform Self Hosted
 
@@ -118,9 +118,12 @@ helm registry login registry.snicketlabs.io \
   --password <your-access-token>
 ```
 
-**Using the reference architecture?** The secret sync has already created a pull
-secret named `dockerconfig`. Skip the `kubectl` step below and set
-`imagePullSecrets` to `dockerconfig`.
+**Using the reference architecture?** Its secret sync can create a pull secret
+named `dockerconfig` for you, but the AWS example turns that off by default,
+because the deployment agent brings its own credentials. To install without the
+agent, turn it back on first: see
+[Installing without the deployment agent](https://github.com/snicketlabs/reference-architecture/blob/main/README-aws.md#installing-without-the-deployment-agent).
+Then skip the `kubectl` step below and set `imagePullSecrets` to `dockerconfig`.
 
 Otherwise, create a Kubernetes image pull secret in the namespace you are
 deploying to:
@@ -325,8 +328,12 @@ ingress:
     alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:123123123:certificate/a11111-11111-11111-1111-1111
     alb.ingress.kubernetes.io/ssl-redirect: "443"
     alb.ingress.kubernetes.io/backend-protocol: HTTP
-    alb.ingress.kubernetes.io/healthcheck-path: /
-    alb.ingress.kubernetes.io/success-codes: "200-402"
+    alb.ingress.kubernetes.io/healthcheck-path: /up
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: "5"
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: "4"
+    alb.ingress.kubernetes.io/healthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/unhealthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/success-codes: "200"
     # Platform performs long-running comparison requests. The ALB default idle
     # timeout of 60s may cause 504 timeout errors on these requests. Increase to
     # at least 300s (5 minutes) to allow comparisons to complete.
@@ -369,7 +376,11 @@ ingress:
     alb.ingress.kubernetes.io/ssl-redirect: "443"
     alb.ingress.kubernetes.io/backend-protocol: HTTP
     alb.ingress.kubernetes.io/healthcheck-path: /up
-    alb.ingress.kubernetes.io/success-codes: "200-402"
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: "5"
+    alb.ingress.kubernetes.io/healthcheck-timeout-seconds: "4"
+    alb.ingress.kubernetes.io/healthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/unhealthy-threshold-count: "2"
+    alb.ingress.kubernetes.io/success-codes: "200"
   hosts:
     - host: snicketlabs.company.example.com
       paths:
@@ -389,6 +400,50 @@ Platform is intended to run on a dedicated cluster. `IngressClassParams` is
 cluster-scoped, so if you share a cluster across environments, only one
 environment should set `ingressClassParams.create: true` for a given
 `className`.
+
+### Reference architecture
+
+If you built the cluster with the Snicket Labs reference AWS architecture, Terraform
+has already created the `IngressClass` and its `IngressClassParams`, and puts
+your TLS certificate on them. Do not create a second one from the chart, and do
+not add a `certificate-arn` annotation:
+
+```yaml
+ingress:
+  enabled: true
+  # The ingress_class_name Terraform output: snicketlabs-alb, or match-alb on
+  # environments built before the ingress module's v2.0.0.
+  className: "snicketlabs-alb"
+  hosts:
+    - host: snicketlabs.company.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  # Terraform owns the IngressClassParams. It is cluster-scoped, so a second
+  # one from the chart would collide.
+  ingressClassParams:
+    create: false
+  # TLS terminates at the load balancer, with the certificate from the
+  # IngressClassParams.
+  tls: []
+```
+
+The certificate comes from the reference architecture's `certificate_domain`
+variable: the domain of an `ISSUED` ACM certificate in the cluster's region, for
+example `*.company.example.com`. Terraform looks it up and sets it as
+`certificateARNs` on the `IngressClassParams`. Check it before you install:
+
+```bash
+kubectl get ingressclassparams snicketlabs-alb -o jsonpath='{.spec.certificateARNs}'; echo
+```
+
+If that prints nothing, `certificate_domain` was not set: the load balancer
+listens on HTTP port 80 only, and `https://` requests time out. Set it and
+apply the Terraform again. With a certificate, the load balancer listens on
+HTTPS 443 only.
+
+Per-Ingress annotations, such as the health check ones in the example above,
+still apply alongside the `IngressClassParams`.
 
 If you run ExternalDNS, add an `external-dns.alpha.kubernetes.io/hostname`
 annotation with your domain to create the DNS record for you.
@@ -433,6 +488,14 @@ kubectl get secret owning-user-credentials -n snicketlabs -o jsonpath='{.data.pa
 
 Locked out, or need to reset it from the command line? See
 [Resetting the initial password](TROUBLESHOOTING.md#resetting-the-initial-password).
+
+## Licence
+
+Every deployment needs a licence from Snicket Labs. Apply it on the **Licence**
+page in the Admin menu: see [Licensing](https://portal.snicketlabs.io/docs/end-user-guide/licensing).
+
+`licenseToken` is for [Assisted self-managed deployments](https://portal.snicketlabs.io/docs/platform/distr)
+only, where Snicket Labs sets it through Distr. Leave it empty otherwise.
 
 ## Application errors
 
@@ -550,7 +613,7 @@ independently of the chart.
 # image.tag is optional — omit to use the chart's appVersion
 image:
   repository: registry.snicketlabs.io/snicketlabs/platform
-  # tag: 4.1.0  # uncomment to override appVersion
+  # tag: 5.0.0  # uncomment to override appVersion
 ```
 
 Charts are served directly from the Snicketlabs OCI registry. Log in first (see
@@ -717,6 +780,7 @@ production-ready solutions.
 | kube-prometheus-stack.prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues | bool | `false` |  |
 | kube-prometheus-stack.prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.accessModes[0] | string | `"ReadWriteOnce"` |  |
 | kube-prometheus-stack.prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.resources.requests.storage | string | `"50Gi"` |  |
+| licenseToken | string | `""` |  |
 | logLevel | string | `"info"` |  |
 | log_path | string | `"/app/log/production.log"` |  |
 | log_path_mode | string | `"0664"` |  |

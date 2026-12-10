@@ -152,6 +152,7 @@
     "imagePullSecrets": { "type": "array" },
     "nameOverride": { "type": "string" },
     "fullnameOverride": { "type": "string" },
+    "licenseToken": { "type": "string" },
     "extraEnvs": { "type": "array" },
     "extraEnvSecrets": { "type": "array" },
     "contentSecrets": { "type": "array" },

@@ -1,0 +1,70 @@
+{{/*
+Applies this deployment's licence (licenseToken) on every install and upgrade:
+bin/rails licences:sync_from_environment with the token as LICENCE_TOKEN. Only
+this Job gets the token.
+
+A post-install/post-upgrade hook, so it runs after the release's resources are
+applied and ready, on every deploy, and Helm waits for it to finish. Distr
+redeploys every deployment that uses a licence key when the key is saved, so a
+new licence arrives here as a new licenseToken.
+
+The task fails for a malformed licence, and when another apply held the lock
+for its whole timeout, which the retry below then applies. An expired, older or
+otherwise rejected licence exits 0: a failed hook fails the release, and can roll it back,
+and a deployment must always be able to take updates. The Lab's Licence page
+shows why the licence was rejected.
+
+Named after the release revision, with no delete policy, like the db-prepare
+hook: before-hook-creation makes Helm v4's status watcher wait minutes on a
+fresh install.
+*/}}
+{{- if .Values.licenseToken }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: licence-sync-job-{{ include "platform.hookJobSuffix" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "platform.labels" . | nindent 4 }}
+    app.kubernetes.io/component: licence-sync
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": ""
+spec:
+  ttlSecondsAfterFinished: 86400 # 24 hours — Kubernetes cleans up without Helm deletion watch
+  # One retry, for a database hiccup or a busy apply lock. A malformed licence fails the same way every time.
+  backoffLimit: 1
+  template:
+    metadata:
+      labels:
+        {{- include "platform.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: licence-sync
+    spec:
+      serviceAccountName: {{ include "platform.serviceAccountName" . }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      restartPolicy: Never
+      containers:
+        - name: licence-sync
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          args: [ "bin/rails", "licences:sync_from_environment" ]
+          env:
+            {{- include "platform.envVars" . | nindent 12 }}
+            - name: LICENCE_TOKEN
+              value: {{ .Values.licenseToken | quote }}
+          volumeMounts:
+            {{- include "platform.volumeMounts" . | nindent 12 }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      volumes:
+        {{- include "platform.volumes" . | nindent 8 }}
+{{- end }}
