@@ -61,6 +61,13 @@ k8sSecretNames:
 docker:
   enabled: true
 
+# Honeybadger error tracking. On by default. The platform chart only reads the
+# honeybadger-api-key Secret when honeybadger.environment is set, so an install
+# without error tracking can turn this off and skip creating the secret;
+# secretNames.honeybadger is then ignored.
+honeybadger:
+  enabled: true
+
 smtp:
   enabled: false
   secretName: my-cluster-smtp

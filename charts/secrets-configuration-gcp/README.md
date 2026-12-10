@@ -49,6 +49,12 @@ stores plain string values (no per-secret regions/replication flags like AWS).
      --project "$PROJECT_ID" --data-file=-
    ```
 
+   > **Only needed for error tracking.** The platform chart reads the
+   > `honeybadger-api-key` Secret only when `honeybadger.environment` is set.
+   > Without error tracking, set `honeybadger.enabled: false` in this chart and
+   > skip this secret; leaving it on without creating the secret leaves a
+   > `honeybadger-api-key` ExternalSecret that never syncs.
+
    (To rotate either later: `gcloud secrets versions add <name> --project "$PROJECT_ID" --data-file=-`.)
 
 The ESO GSA's `roles/secretmanager.secretAccessor` (granted by `tf-dt-workload-identity`)
@@ -59,8 +65,9 @@ covers reading these alongside the Terraform-created secrets.
 - A namespaced **`SecretStore`** (`gcpsm` provider + Workload Identity auth).
 - A **`ServiceAccount`** carrying the `iam.gke.io/gcp-service-account` annotation.
 - **`ExternalSecret`s** producing: `postgres-credentials`, `api-secrets`,
-  `owning-user-credentials`, `dockerconfig`, `honeybadger-api-key`,
-  `s3-credentials` (GCS S3-interop HMAC), and optionally `smtp-secrets`.
+  `owning-user-credentials`, `s3-credentials` (GCS S3-interop HMAC), and
+  optionally `dockerconfig` (`docker.enabled`, default on),
+  `honeybadger-api-key` (`honeybadger.enabled`, default on) and `smtp-secrets`.
 
 ## Open reconciliation points (flagged in templates)
 
