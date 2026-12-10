@@ -244,6 +244,18 @@ entries:
     version: 0.2.0
   secrets-configuration-gcp:
   - apiVersion: v2
+    created: "2026-12-10T16:55:16.525732002Z"
+    description: ESO-based secrets configuration for the Snicket Labs platform (GCP).
+      Syncs GCP Secret Manager secrets into native Kubernetes Secrets via External
+      Secrets Operator + Workload Identity. The ESO operator itself is installed separately
+      (tf-dt-external-secrets).
+    digest: b20cee54403a60fbe061e38c4bd7a322349235a4bcbf98cc9592f863f2de2268
+    name: secrets-configuration-gcp
+    type: application
+    urls:
+    - https://github.com/snicketlabs/helm-charts/releases/download/secrets-configuration-gcp-0.6.0/secrets-configuration-gcp-0.6.0.tgz
+    version: 0.6.0
+  - apiVersion: v2
     created: "2026-11-10T15:43:40.989964246Z"
     description: ESO-based secrets configuration for the Snicket Labs platform (GCP).
       Syncs GCP Secret Manager secrets into native Kubernetes Secrets via External
@@ -291,4 +303,4 @@ entries:
     urls:
     - https://github.com/snicketlabs/helm-charts/releases/download/secrets-configuration-gcp-0.2.0/secrets-configuration-gcp-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-10T16:55:06.885422436Z"
+generated: "2026-12-10T16:55:16.525758112Z"
