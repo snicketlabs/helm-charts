@@ -201,6 +201,13 @@ imagePullSecrets: []
 nameOverride: "platform"
 fullnameOverride: "platform"
 
+# Assisted self-managed (Distr agent) deployments only, set by Snicket Labs. Leave
+# it empty otherwise and apply the licence on the Licence page. In Distr it is
+# `licenseToken: '{{ .LicenseKeys.ACME_PROD }}'`, quoted, or
+# `'{{ index .LicenseKeys "Acme Prod" }}'` for a key name with a space. A hook Job
+# applies it on each install and upgrade; empty means no Job.
+licenseToken: ""
+
 extraEnvs: []
   #- name: CUSTOMER_ENV
   #  value: "testing-1"

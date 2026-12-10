@@ -2,6 +2,21 @@
 
 `platform` 1.0.0 was the first public release.
 
+## 3.2.0 — platform 5.0.0 and licences
+
+The chart now deploys platform 5.0.0 by default.
+
+Every deployment needs a licence. Apply it on the **Licence** page in the Admin
+menu.
+
+The new `licenseToken` value is for Assisted self-managed deployments only, where
+Snicket Labs sets it through Distr. Leave it empty otherwise.
+
+`licenseToken` needs platform 5.0.0 or later. A post-install/post-upgrade hook
+Job applies it with a task older images do not have. If you pin `image.tag`
+below 5.0.0, leave `licenseToken` empty, or the hook fails and so does the
+release.
+
 ## 3.0.0 — Loki 3 replaces loki-stack
 
 `monitoring.logging.enabled` now installs Loki 3 and Alloy instead of
